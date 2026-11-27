@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <!-- seo:start (written by scripts/build-pages.mjs; edit site.config.json instead) -->
+<title>Wild Rift Tier List &amp; Champion Stats (November 2026)</title>
+<meta name="description" content="Live Wild Rift tier list and champion stats from official ranked data. Win, pick and ban rates for all 138 champions by role and rank, updated every day.">
+<link rel="canonical" href="https://dragos-constantin.github.io/WR/">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Wild Rift Stats">
+<meta property="og:title" content="Wild Rift Tier List &amp; Champion Stats (November 2026)">
+<meta property="og:description" content="Live Wild Rift tier list and champion stats from official ranked data. Win, pick and ban rates for all 138 champions by role and rank, updated every day.">
+<meta property="og:url" content="https://dragos-constantin.github.io/WR/">
+<meta property="og:locale" content="en_GB">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Wild Rift Tier List &amp; Champion Stats (November 2026)">
+<meta name="twitter:description" content="Live Wild Rift tier list and champion stats from official ranked data. Win, pick and ban rates for all 138 champions by role and rank, updated every day.">
+<meta name="theme-color" content="#0a1020">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Wild Rift Stats","url":"https://dragos-constantin.github.io/WR/","description":"Live Wild Rift tier list and champion stats from official ranked data. Win, pick and ban rates for all 138 champions by role and rank, updated every day.","inLanguage":"en"}</script>
+<!-- seo:end -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://game.gtimg.cn" crossorigin />
+    <!-- Fonts load without blocking the first paint -->
+    <link
+      rel="preload"
+      as="style"
+      href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap"
+      onload="
+        this.onload = null;
+        this.rel = 'stylesheet';
+      "
+    />
+    <noscript
+      ><link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap"
+    /></noscript>
+    <link rel="stylesheet" href="assets/css/style.css" />
+  </head>
+  <body>
+    <canvas id="fx3d" aria-hidden="true"></canvas>
+    <header>
+      <div class="hi">
+        <a class="brand" href="#home"><span class="lg"></span>Wild Rift Stats</a>
+        <nav aria-label="Main">
+          <a class="on" href="#home">Home</a><a href="#champions">Champions</a><a href="#tier-list">Tier list</a
+          ><a href="#meta-map">Meta map</a><a href="#compare">Compare</a><a href="#scaling">Scaling</a>
+        </nav>
+        <span class="sp"></span>
+        <button id="pk" class="hb" aria-label="Quick search, shortcut Ctrl K">Quick search<kbd>Ctrl K</kbd></button>
+        <button id="fxb" class="hb" aria-pressed="true" title="Turn the 3D effects on or off">3D</button>
+        <button id="th" aria-label="Switch light or dark theme">Theme</button>
+      </div>
+    </header>
+    <main class="view" id="v-home">
+      <section class="hero">
+        <div class="hcopy">
+          <div class="eyebrow"><i class="hexdot"></i><span id="hdate">Official ranked stats</span></div>
+          <h1 class="hh">Know what <em>wins</em><br />on the Rift.</h1>
+          <p class="sub">
+            Win, pick and ban rates for every champion by role and rank, with tiers, rank scaling and a meta map built
+            from them.
+          </p>
+          <div class="cta">
+            <a class="btn p" href="#champions">Browse champions</a
+            ><a class="btn" href="#tier-list">Open the tier list</a>
+          </div>
+          <button class="hs" id="hsearch" type="button" aria-label="Search champions">
+            <span>Search champions</span><kbd>/</kbd>
+          </button>
+        </div>
+        <div class="honey" id="honey" aria-label="Top champions right now"></div>
+      </section>
+      <div class="tiles" id="htiles"></div>
+      <h2 class="sec">Meta spotlight</h2>
+      <div class="spot" id="spot"></div>
+      <h2 class="sec">Meta at a glance</h2>
+      <div class="glance" id="hglance"></div>
+      <h2 class="sec">More from the Rift</h2>
+      <div class="feat">
+        <a class="card fcard" href="#tier-list"
+          ><i class="fi1">☰</i>
+          <h3>Tier list</h3>
+          <p>Every champion ranked inside its role, with Impact and rank gain.</p>
+          <span class="go">Open →</span></a
+        >
+        <a class="card fcard" href="#meta-map"
+          ><i class="fi1">◉</i>
+          <h3>Meta map</h3>
+          <p>Strong, popular and overlooked picks on one chart you can tilt in 3D.</p>
+          <span class="go">Open →</span></a
+        >
+        <a class="card fcard" href="#scaling"
+          ><i class="fi1">↗</i>
+          <h3>Rank scaling</h3>
+          <p>How a champion’s win rate changes from all ranks to the top bracket.</p>
+          <span class="go">Open →</span></a
+        >
+        <a class="card fcard" href="#compare"
+          ><i class="fi1">⇄</i>
+          <h3>Compare</h3>
+          <p>Put any two champions side by side on win, pick, ban and impact.</p>
+          <span class="go">Open →</span></a
+        >
+      </div>
+    </main>
+    <main class="view" id="v-champs" hidden>
+      <div class="eyebrow"><i class="hexdot"></i>Champion directory</div>
+      <h1>Champions</h1>
+      <p class="sub">
+        Every champion in the current rank bracket. Pick a role, search, or sort, then open a champion for the full
+        numbers.
+      </p>
+      <div class="tiles" id="ctiles"></div>
+      <div class="cpick">
+        <div class="row"><span class="seg" id="brk2" role="group" aria-label="Rank bracket"></span></div>
+        <div class="roles" id="croles" role="group" aria-label="Role"></div>
+        <div class="row">
+          <input id="cq" type="search" placeholder="Search champions" aria-label="Search champions" /><select
+            id="cs"
+            aria-label="Sort champions"
+          >
+            <option value="s">Sort: Tier score</option>
+            <option value="w">Sort: Win rate</option>
+            <option value="k">Sort: Peak win rate</option>
+            <option value="p">Sort: Pick rate</option>
+            <option value="b">Sort: Ban rate</option>
+            <option value="i">Sort: Impact</option>
+            <option value="n">Sort: Name</option></select
+          ><span class="chip" id="ccount"></span>
+        </div>
+      </div>
+      <div class="cgrid" id="cgrid"></div>
+    </main>
+    <main class="view" id="v-tier" hidden>
+      <h1>Wild Rift champion tier list</h1>
+      <p class="sub">Win, pick and ban rates by role, from official ranked data.</p>
+      <div class="chips">
+        <span class="chip" id="chipPatch">Data for 2026-11-25</span>
+        <span class="seg" id="brk" role="group" aria-label="Rank bracket"></span>
+        <span class="chip" id="chipData">Built-in snapshot</span>
+
+        <input id="q" type="search" placeholder="Search champion" aria-label="Search champion" />
+        <select id="minp" aria-label="Minimum pick rate">
+          <option value="0">Any pick rate</option>
+          <option value="2" selected>Pick rate 2%+</option>
+          <option value="5">Pick rate 5%+</option>
+        </select>
+      </div>
+      <div class="roles" id="roles" role="group" aria-label="Role"></div>
+      <div class="grid">
+        <div class="wrap">
+          <table>
+            <thead>
+              <tr id="head"></tr>
+            </thead>
+            <tbody id="body"></tbody>
+          </table>
+          <div class="empty" id="empty" hidden>
+            No champions match these filters. Lower the minimum pick rate or clear the search.
+          </div>
+        </div>
+        <aside id="side"></aside>
+      </div>
+    </main>
+    <main class="view" id="v-meta" hidden>
+      <h1>Meta map</h1>
+      <p class="sub">
+        Every champion by pick rate and win rate. Bubble size is ban rate and the dashed line is the median pick rate.
+      </p>
+      <div class="chips">
+        <select id="mr" aria-label="Role">
+          <option>All</option>
+          <option>Baron</option>
+          <option>Jungle</option>
+          <option>Mid</option>
+          <option>Duo</option>
+          <option>Support</option></select
+        ><label class="rng"
+          >3D tilt
+          <input type="range" id="mt" min="0" max="50" step="1" value="20" aria-label="3D tilt of the meta map"
+        /></label>
+      </div>
+      <div class="grid">
+        <div class="card" id="scat"></div>
+        <aside id="mlists"></aside>
+      </div>
+    </main>
+    <main class="view" id="v-compare" hidden>
+      <h1>Compare champions</h1>
+      <p class="sub">Put any two champion and role entries side by side.</p>
+      <div class="chips">
+        <select id="ca" aria-label="First champion"></select
+        ><span>vs</span
+        ><select id="cb" aria-label="Second champion"></select>
+      </div>
+      <div id="cres"></div>
+    </main>
+    <main class="view" id="v-champ" hidden><div id="chres"></div></main>
+    <main class="view" id="v-scale" hidden>
+      <h1>Rank scaling</h1>
+      <p class="sub">
+        How a champion’s win rate changes from all ranks up to the top bracket, and how it moves day to day.
+      </p>
+      <div class="chips">
+        <select id="sr" aria-label="Role">
+          <option>All</option>
+          <option>Baron</option>
+          <option>Jungle</option>
+          <option>Mid</option>
+          <option>Duo</option>
+          <option>Support</option></select
+        ><select id="smp" aria-label="Minimum pick rate">
+          <option value="0">Any pick rate</option>
+          <option value="1">Diamond+ pick 1%+</option>
+          <option value="2" selected>Diamond+ pick 2%+</option>
+          <option value="5">Diamond+ pick 5%+</option></select
+        ><select id="sc" aria-label="Champion"></select>
+      </div>
+      <div class="grid">
+        <div>
+          <div class="card">
+            <h2>Win rate by rank</h2>
+            <div id="srank"></div>
+            <div id="stab"></div>
+          </div>
+          <div class="card" style="margin-top: 12px">
+            <h2>Win rate over days</h2>
+            <div id="strend"></div>
+          </div>
+          <p class="sub" id="sinfo" style="margin-top: 12px"></p>
+        </div>
+        <aside id="slists"></aside>
+      </div>
+    </main>
+    <footer class="site">
+      <div class="fi">
+        <div>
+          <a class="brand" href="#home"><span class="lg"></span>Wild Rift Stats</a>
+          <p>Win, pick and ban rates for every Wild Rift champion, by role and rank.</p>
+          <span class="chip" id="fdate">Official ranked data</span>
+        </div>
+        <div>
+          <h3>Explore</h3>
+          <a href="#champions">Champions</a><a href="#tier-list">Tier list</a><a href="#meta-map">Meta map</a
+          ><a href="#compare">Compare</a><a href="#scaling">Rank scaling</a>
+        </div>
+        <div>
+          <h3>Tier lists</h3>
+          <a href="tier-list/">All roles</a><a href="tier-list/baron/">Baron tier list</a
+          ><a href="tier-list/jungle/">Jungle tier list</a><a href="tier-list/mid/">Mid tier list</a
+          ><a href="tier-list/duo/">Duo tier list</a><a href="tier-list/support/">Support tier list</a>
+        </div>
+        <div>
+          <h3>Site</h3>
+          <a href="champions/">All champions</a><a href="about/">About and method</a
+          ><a href="privacy/">Privacy and cookies</a>
+        </div>
+      </div>
+      <p class="legal">
+        This site isn’t endorsed by Riot Games and doesn’t reflect the views or opinions of Riot Games. League of
+        Legends and Wild Rift are trademarks of Riot Games, Inc.
+      </p>
+    </footer>
+    <nav class="tabbar" aria-label="Main">
+      <a class="on" href="#home"><span>⌂</span>Home</a><a href="#champions"><span>⬡</span>Champions</a
+      ><a href="#tier-list"><span>☰</span>Tiers</a><a href="#meta-map"><span>◉</span>Meta</a
+      ><a href="#scaling"><span>↗</span>Scaling</a>
+    </nav>
+    <div id="pal" hidden role="dialog" aria-modal="true" aria-label="Quick search">
+      <div class="pbox">
+        <input
+          id="pq"
+          type="text"
+          role="combobox"
+          aria-expanded="true"
+          aria-controls="pl"
+          aria-autocomplete="list"
+          placeholder="Jump to a champion or page"
+          autocomplete="off"
+          spellcheck="false"
+          aria-label="Jump to a champion or page"
+        />
+        <ul id="pl" role="listbox" aria-label="Results"></ul>
+        <div class="phint">Up and down to move, Enter to open, Esc to close</div>
+      </div>
+    </div>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <script defer src="assets/js/snapshot.js"></script>
+    <script defer src="assets/js/core.js"></script>
+    <script defer src="assets/js/tier.js"></script>
+    <script defer src="assets/js/home.js"></script>
+    <script defer src="assets/js/tools.js"></script>
+    <script defer src="assets/js/effects.js"></script>
+    <script defer src="assets/js/search.js"></script>
+    <script defer src="assets/js/main.js"></script>
+  </body>
+</html>

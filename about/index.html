@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>About Wild Rift Stats: Data Source and Tier Method</title>
+<meta name="description" content="Where Wild Rift Stats gets its Wild Rift data, how often it updates, and how tiers, impact and rank gain are calculated.">
+<link rel="canonical" href="https://dragos-constantin.github.io/WR/about/">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Wild Rift Stats">
+<meta property="og:title" content="About Wild Rift Stats: Data Source and Tier Method">
+<meta property="og:description" content="Where Wild Rift Stats gets its Wild Rift data, how often it updates, and how tiers, impact and rank gain are calculated.">
+<meta property="og:url" content="https://dragos-constantin.github.io/WR/about/">
+<meta property="og:locale" content="en_GB">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="About Wild Rift Stats: Data Source and Tier Method">
+<meta name="twitter:description" content="Where Wild Rift Stats gets its Wild Rift data, how often it updates, and how tiers, impact and rank gain are calculated.">
+<meta name="theme-color" content="#0a1020">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="../assets/css/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://dragos-constantin.github.io/WR/"},{"@type":"ListItem","position":2,"name":"About","item":"https://dragos-constantin.github.io/WR/about/"}]}</script>
+</head>
+<body class="static">
+<header><div class="hi">
+<a class="brand" href="../"><span class="lg"></span>Wild Rift Stats</a>
+<nav aria-label="Main"><a href="../">Home</a><a href="../champions/">Champions</a><a href="../tier-list/">Tier list</a><a href="../#meta-map" class="on" aria-current="page">Meta map</a><a href="../#compare" class="on" aria-current="page">Compare</a><a href="../#scaling" class="on" aria-current="page">Scaling</a></nav>
+<span class="sp"></span>
+<a class="hb" href="../">Interactive site</a>
+</div></header>
+<main>
+<nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a> <span aria-hidden="true">›</span> <span aria-current="page">About</span></nav>
+<h1>About Wild Rift Stats</h1><div class="prose">
+<p>Wild Rift Stats shows win, pick and ban rates for every Wild Rift champion, by role and by rank bracket, so you can see what is strong right now and why.</p>
+<h2>Where the numbers come from</h2>
+<p>All statistics come from the official ranked data published for the Chinese Wild Rift server, which is the only official public source of champion statistics. The data is checked for updates every 15 minutes and the official figures usually change once a day. The latest data is for 25 November 2026.</p>
+<p>Brackets: All ranks, Diamond+, Master+, Challenger and Legendary. Pages lead with Diamond+, where there are many games and players know their champions.</p>
+<h2>How the tiers work</h2>
+<p>Each champion gets a score: win rate plus 0.35 × pick rate (pick rate capped at 12%). Champions are ranked by that score inside their role. The top 5% are S+, the next 10% S, the next 20% A, the next 30% B, the next 25% C and the rest D.</p>
+<p><b>Impact</b> is (win rate − 50) × pick rate: high when a champion both wins and is played a lot. <b>Rank gain</b> is the change in win rate from All ranks to Legendary.</p>
+<h2>Limits</h2>
+<p>High brackets have far fewer games, so their numbers move more from day to day. Champion statistics describe the server as a whole and do not account for skill differences between players of a champion.</p>
+<h2>Contact</h2><p>Questions or corrections: the contact address on the GitHub repository.</p></div>
+</main>
+<footer class="site">
+<div class="fi">
+<div><a class="brand" href="../"><span class="lg"></span>Wild Rift Stats</a><p>Win, pick and ban rates for every Wild Rift champion, by role and rank, from official ranked data.</p><span class="chip">Data for 25 November 2026</span></div>
+<div><h3>Tier lists</h3><a href="../tier-list/" class="on" aria-current="page">All roles</a><a href="../tier-list/baron/" class="on" aria-current="page">Baron tier list</a><a href="../tier-list/jungle/" class="on" aria-current="page">Jungle tier list</a><a href="../tier-list/mid/" class="on" aria-current="page">Mid tier list</a><a href="../tier-list/duo/" class="on" aria-current="page">Duo tier list</a><a href="../tier-list/support/" class="on" aria-current="page">Support tier list</a></div>
+<div><h3>Site</h3><a href="../champions/" class="on" aria-current="page">All champions</a><a href="../about/" class="on" aria-current="page">About and method</a><a href="../privacy/" class="on" aria-current="page">Privacy and cookies</a></div>
+</div>
+<p class="legal">Wild Rift Stats isn’t endorsed by Riot Games and doesn’t reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, League of Legends and Wild Rift are trademarks or registered trademarks of Riot Games, Inc.</p>
+</footer>
+<nav class="tabbar" aria-label="Main"><a href="../"><span>⌂</span>Home</a><a href="../champions/"><span>⬡</span>Champions</a><a href="../tier-list/"><span>☰</span>Tiers</a><a href="../#meta-map" class="on" aria-current="page"><span>◉</span>Meta</a><a href="../#scaling" class="on" aria-current="page"><span>↗</span>Scaling</a></nav>
+</body>
+</html>

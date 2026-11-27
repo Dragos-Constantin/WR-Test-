@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://dragos-constantin.github.io/WR/sitemap.xml
