@@ -402,6 +402,7 @@ sitemap.push(['privacy/', '0.2']);
 
 /* ---------- write everything ---------- */
 await rm(new URL('champions/', ROOT), { recursive: true, force: true }); // drop pages of removed champions
+for (const name of champions) await rm(new URL(slug(name) + '/', ROOT), { recursive: true, force: true }); // stray top-level copies
 await rm(new URL('tier-list/', ROOT), { recursive: true, force: true });
 for (const [path, html] of pages) await write(path + 'index.html', html);
 
@@ -438,7 +439,10 @@ const block = `<!-- seo:start (written by scripts/build-pages.mjs; edit site.con
 ${seoHead({ path: '', title: homeTitle, description: homeDescription })}
 <script type="application/ld+json">${json({ '@context': 'https://schema.org', '@type': 'WebSite', name: NAME, url: SITE + '/', description: homeDescription, inLanguage: 'en' })}</script>
 <!-- seo:end -->`;
-if (!/<!-- seo:start[\s\S]*?<!-- seo:end -->/.test(index)) throw new Error('index.html has no <!-- seo:start --> ... <!-- seo:end --> block');
-await writeFile(indexUrl, index.replace(/<!-- seo:start[\s\S]*?<!-- seo:end -->/, block));
+if (!index.includes('id="v-home"')) throw new Error('index.html is not the interactive site (no v-home view). Restore it from the project files.');
+const withBlock = /<!-- seo:start[\s\S]*?<!-- seo:end -->/.test(index)
+  ? index.replace(/<!-- seo:start[\s\S]*?<!-- seo:end -->/, block)
+  : index.replace(/<title>[\s\S]*?<\/title>/, block); // older index.html without the markers
+await writeFile(indexUrl, withBlock);
 
 console.log(`Built ${pages.length} pages (${champions.length} champions), sitemap with ${sitemap.length + 1} addresses.`);
