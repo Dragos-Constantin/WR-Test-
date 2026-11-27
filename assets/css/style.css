@@ -1770,3 +1770,341 @@ nav.crumbs a:hover {
 a.hb {
   text-decoration: none;
 }
+
+/* ==========================================================================
+   Tier list help, and phone layout (compact header, tier list as cards)
+   ========================================================================== */
+.narrow,
+.tsort,
+.tg {
+  display: none;
+}
+.seg {
+  position: relative;
+}
+.how {
+  margin: 0 0 14px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 13px;
+}
+.how summary {
+  cursor: pointer;
+  padding: 8px 12px;
+  font-weight: 600;
+  color: var(--mute);
+}
+.how[open] summary {
+  color: var(--ink);
+}
+.how p {
+  margin: 0;
+  padding: 0 12px 10px;
+  color: var(--mute);
+}
+@media (max-width: 700px) {
+  /* 16px stops iPhones zooming the page when a field is tapped */
+  input,
+  select {
+    font-size: 16px;
+  }
+  .wide {
+    display: none;
+  }
+  .narrow {
+    display: inline;
+  }
+  #th svg.narrow {
+    display: block;
+  }
+  /* header: one row */
+  .hi {
+    height: 52px;
+    flex-wrap: nowrap;
+    gap: 8px;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+  .brand {
+    height: auto;
+    min-width: 0;
+    gap: 8px;
+    font-size: 16px;
+  }
+  .hb,
+  #th {
+    padding: 6px 10px;
+  }
+  .tabbar a {
+    letter-spacing: 0;
+  }
+
+  /* compare: the two pickers one under the other */
+  #v-compare .chips {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  #v-compare .chips > span {
+    text-align: center;
+    color: var(--mute);
+  }
+
+  /* tier list: roles first (and they stay in view), then the other filters */
+  #v-tier:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+  }
+  #v-tier > #roles {
+    order: 1;
+  }
+  #v-tier > .chips {
+    order: 2;
+  }
+  #v-tier > .how {
+    order: 3;
+  }
+  #v-tier > .grid {
+    order: 4;
+  }
+  #roles {
+    position: sticky;
+    top: calc(53px + env(safe-area-inset-top, 0px));
+    z-index: 5;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin: 0 -16px 12px;
+    padding: 8px 16px;
+    background: var(--nav);
+    border-bottom: 1px solid var(--line);
+  }
+  #roles::-webkit-scrollbar,
+  #v-tier .seg::-webkit-scrollbar {
+    display: none;
+  }
+  #roles button {
+    flex: none;
+    gap: 6px;
+    padding: 4px 12px 4px 4px;
+    font-size: 14px;
+  }
+  #roles b {
+    width: 24px;
+    height: 24px;
+  }
+  #v-tier .chips {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  #v-tier .seg {
+    grid-column: 1 / -1;
+    order: 1;
+    width: 100%;
+    scrollbar-width: none;
+  }
+  #v-tier .seg button {
+    flex: 1 0 auto;
+    padding: 8px 12px;
+  }
+  #q {
+    order: 2;
+    width: 100%;
+    min-width: 0;
+    padding: 9px 12px;
+  }
+  #minp {
+    order: 3;
+    padding: 8px 10px;
+  }
+  #v-tier .tsort {
+    order: 4;
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .tsort label {
+    color: var(--mute);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .tsort select {
+    flex: 1;
+    min-width: 0;
+    padding: 8px 12px;
+  }
+  #tdir {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 8px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  #chipPatch {
+    order: 5;
+    grid-column: 1 / -1;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--mute);
+    font-size: 12px;
+    font-weight: 500;
+  }
+  #chipData {
+    display: none;
+  }
+
+  /* the table becomes one card per champion */
+  #v-tier .wrap {
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    background: none;
+  }
+  #v-tier table {
+    display: block;
+    min-width: 0;
+  }
+  #v-tier thead {
+    display: none;
+  }
+  #v-tier tbody {
+    display: grid;
+    gap: 8px;
+  }
+  #v-tier td {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    white-space: normal;
+  }
+  #v-tier tbody tr:hover td {
+    background: none;
+  }
+  #v-tier tbody tr:not(.tg) {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-items: center;
+    row-gap: 8px;
+    padding: 10px 12px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--tc, var(--line));
+    border-radius: 5px 14px 5px 14px;
+    content-visibility: auto;
+    contain-intrinsic-size: auto 112px;
+  }
+  #v-tier .rk {
+    position: absolute;
+    top: 24px;
+    left: 4px;
+    width: 20px;
+    text-align: center;
+    font-size: 11px;
+    letter-spacing: -0.02em;
+  }
+  #v-tier td:nth-child(2) {
+    grid-column: 1 / 8;
+    padding-left: 16px;
+  }
+  #v-tier td:nth-child(3) {
+    grid-column: 8 / 10;
+    justify-self: end;
+    margin-right: 10px;
+  }
+  #v-tier td.w {
+    grid-column: 10 / 13;
+    display: grid;
+    justify-items: end;
+    font-size: 20px;
+    line-height: 1.15;
+  }
+  #v-tier td:nth-child(n + 5) {
+    grid-row: 2;
+    display: grid;
+    gap: 2px;
+    margin-top: 2px;
+    padding: 8px 8px 0 0;
+    border-top: 1px solid var(--line);
+    font-size: 14px;
+    font-weight: 600;
+  }
+  #v-tier td:nth-child(5) {
+    grid-column: 1 / 4;
+  }
+  #v-tier td:nth-child(6) {
+    grid-column: 4 / 7;
+  }
+  #v-tier td:nth-child(7) {
+    grid-column: 7 / 10;
+  }
+  #v-tier td:nth-child(8) {
+    grid-column: 10 / 13;
+  }
+  #v-tier td[data-l]::before {
+    content: attr(data-l);
+    font-family: Inter, system-ui, sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--mute);
+  }
+  #v-tier .pb {
+    width: 100%;
+    height: 20px;
+  }
+  #v-tier .pb span {
+    padding-left: 6px;
+    font-size: 13px;
+    line-height: 20px;
+  }
+  #v-tier .ch .av {
+    width: 40px;
+    height: 40px;
+    font-size: 16px;
+  }
+  #v-tier .ch > div {
+    flex: 1;
+    min-width: 0;
+  }
+  #v-tier .cn {
+    display: inline-block;
+    max-width: calc(100% - 30px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    vertical-align: bottom;
+  }
+  #v-tier tbody tr.tg {
+    display: block;
+    margin-top: 8px;
+  }
+  #v-tier tbody tr.tg:first-child {
+    margin-top: 0;
+  }
+  #v-tier .tg td {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--mute);
+    font-size: 13px;
+  }
+  #v-tier .tg .tb {
+    min-width: 38px;
+    font-size: 14px;
+  }
+  #v-tier .tg em {
+    margin-left: auto;
+    font-style: normal;
+    font-size: 12px;
+  }
+}

@@ -44,9 +44,56 @@ function sortValue(r, column) {
   }
 }
 
+/* On phones each row becomes a card; data-l is the small label shown above a number there. */
 function tierRow(r, i) {
   const gain = rankGain(r);
-  return `<tr><td class="rk">${i + 1}</td><td><div class="ch">${avatar(r.name)}<div><a class="cn" href="#champ-${slug(r.name)}">${r.name}</a> <button class="sv" data-k="${r.key}" aria-pressed="${state.saved.has(r.key)}" aria-label="Save ${r.name}">★</button><div class="cr">${r.role}</div></div></div></td><td>${tierBadge(r) || '–'}</td><td class="w ${winClass(r.win)}">${pct(r.win)}</td><td>${progressBar(r.pick, 20)}</td><td>${progressBar(r.ban, 60)}</td><td class="imp">${signed(impact(r), 0)}</td><td class="imp ${gain > 0 ? 'up' : gain < 0 ? 'dn' : ''}">${signed(gain, 1)}</td></tr>`;
+  return `<tr style="--tc:${tierColor(r)}"><td class="rk">${i + 1}</td><td><div class="ch">${avatar(r.name)}<div><a class="cn" href="#champ-${slug(r.name)}">${r.name}</a> <button class="sv" data-k="${r.key}" aria-pressed="${state.saved.has(r.key)}" aria-label="Save ${r.name}">★</button><div class="cr">${r.role}</div></div></div></td><td>${tierBadge(r) || '–'}</td><td class="w ${winClass(r.win)}" data-l="Win rate">${pct(r.win)}</td><td data-l="Pick">${progressBar(r.pick, 20)}</td><td data-l="Ban">${progressBar(r.ban, 60)}</td><td class="imp" data-l="Impact">${signed(impact(r), 0)}</td><td class="imp ${gain > 0 ? 'up' : gain < 0 ? 'dn' : ''}" data-l="Rank gain">${signed(gain, 1)}</td></tr>`;
+}
+
+/* Share of each role's champions in S+, S, A, B, C, D (5, 10, 20, 30, 25, 10). */
+const TIER_SHARE = [...TIER_CUTS, 1].map((cut, i, cuts) => Math.round((cut - (cuts[i - 1] || 0)) * 100));
+
+/* A heading above each tier when the list is sorted by tier (shown on phones only). */
+function tierHeading(tier, count) {
+  const last = TIER_NAMES.length - 1;
+  const text =
+    tier < 0
+      ? 'Not enough data'
+      : `${tier === 0 ? 'Top' : tier === last ? 'Last' : 'Next'} ${TIER_SHARE[tier]}% in its role`;
+  const badge = tier < 0 ? '' : `<span class="tb t${tier}">${TIER_NAMES[tier]}</span>`;
+  return `<tr class="tg"><td colspan="8">${badge}<span>${text}</span><em>${count} ${count === 1 ? 'champion' : 'champions'}</em></td></tr>`;
+}
+
+function tierRows(rows, grouped) {
+  const tierOf = (r) => (state.tiers.has(r) ? state.tiers.get(r).tier : -1);
+  const counts = new Map();
+  if (grouped) for (const r of rows) counts.set(tierOf(r), (counts.get(tierOf(r)) || 0) + 1);
+  let html = '';
+  let current = null;
+  rows.forEach((r, i) => {
+    if (grouped && tierOf(r) !== current) {
+      current = tierOf(r);
+      html += tierHeading(current, counts.get(current));
+    }
+    html += tierRow(r, i);
+  });
+  return html;
+}
+
+/* Sort by a column; choosing the same column again reverses it. */
+function sortBy(key) {
+  const list = state.tierList;
+  list.dir = list.sort === key ? -list.dir : key === 'n' ? 1 : -1;
+  list.sort = key;
+  render();
+}
+
+/* The phone sort control: which column, and which way. */
+function renderSortControl() {
+  const { sort, dir } = state.tierList;
+  $('tsort').value = sort;
+  $('tdir').textContent = sort === 'n' ? (dir > 0 ? 'A to Z' : 'Z to A') : dir < 0 ? 'High first' : 'Low first';
+  $('tdir').setAttribute('aria-label', 'Reverse the order, now ' + $('tdir').textContent);
 }
 
 function renderTier() {
@@ -73,9 +120,10 @@ function renderTier() {
     return (typeof x === 'string' ? x.localeCompare(y) : x - y) * dir;
   });
 
-  $('body').innerHTML = rows.map(tierRow).join('');
+  $('body').innerHTML = tierRows(rows, sort === 't');
   $('empty').hidden = rows.length > 0;
   $('side').innerHTML = sidePanels(rows);
+  renderSortControl();
 }
 
 function initTier() {
@@ -86,13 +134,16 @@ function initTier() {
     render();
   };
   $('head').onclick = (e) => {
-    const key = e.target.dataset.s;
-    if (!key) return;
-    const list = state.tierList;
-    list.dir = list.sort === key ? -list.dir : key === 'n' ? 1 : -1;
-    list.sort = key;
+    if (e.target.dataset.s) sortBy(e.target.dataset.s);
+  };
+  $('tsort').innerHTML = TIER_COLUMNS.map(([key, label]) => `<option value="${key}">${key === 'n' ? 'Name' : label}</option>`).join('');
+  $('tsort').onchange = () => sortBy($('tsort').value);
+  $('tdir').onclick = () => {
+    state.tierList.dir *= -1;
     render();
   };
+  $('how').innerHTML =
+    '<summary>How tiers and numbers are worked out</summary>' + ['t', 'i', 'c'].map((key) => `<p>${COLUMN_TIPS[key]}</p>`).join('');
   ['q', 'minp'].forEach((id) => $(id).addEventListener('input', render));
 }
 

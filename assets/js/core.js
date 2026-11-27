@@ -196,6 +196,14 @@ function renderBracketButtons() {
   const html = state.scale.names
     .map((name, i) => `<button aria-pressed="${i === state.bracket}" data-b="${i}">${name}</button>`)
     .join('');
-  $('brk').innerHTML = html;
-  $('brk2').innerHTML = html;
+  for (const id of ['brk', 'brk2']) {
+    const group = $(id);
+    group.innerHTML = html;
+    /* on a narrow screen the group scrolls sideways: bring the chosen rank into view once per change */
+    if (group.clientWidth && group.dataset.shown !== String(state.bracket)) {
+      const on = group.querySelector('[aria-pressed="true"]');
+      if (on) group.scrollLeft = on.offsetLeft - (group.clientWidth - on.offsetWidth) / 2;
+      group.dataset.shown = state.bracket;
+    }
+  }
 }

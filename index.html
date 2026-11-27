@@ -6,19 +6,19 @@
     <!-- seo:start (written by scripts/build-pages.mjs; edit site.config.json instead) -->
 <title>Wild Rift Tier List &amp; Champion Stats (November 2026)</title>
 <meta name="description" content="Live Wild Rift tier list and champion stats from official ranked data. Win, pick and ban rates for all 138 champions by role and rank, updated every day.">
-<link rel="canonical" href="https://dragos-constantin.github.io/WR-Test-/">
+<link rel="canonical" href="https://dragos-constantin.github.io/WR/">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Wild Rift Stats">
 <meta property="og:title" content="Wild Rift Tier List &amp; Champion Stats (November 2026)">
 <meta property="og:description" content="Live Wild Rift tier list and champion stats from official ranked data. Win, pick and ban rates for all 138 champions by role and rank, updated every day.">
-<meta property="og:url" content="https://dragos-constantin.github.io/WR-Test-/">
+<meta property="og:url" content="https://dragos-constantin.github.io/WR/">
 <meta property="og:locale" content="en_GB">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Wild Rift Tier List &amp; Champion Stats (November 2026)">
 <meta name="twitter:description" content="Live Wild Rift tier list and champion stats from official ranked data. Win, pick and ban rates for all 138 champions by role and rank, updated every day.">
 <meta name="theme-color" content="#0a1020">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Wild Rift Stats","url":"https://dragos-constantin.github.io/WR-Test-/","description":"Live Wild Rift tier list and champion stats from official ranked data. Win, pick and ban rates for all 138 champions by role and rank, updated every day.","inLanguage":"en"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Wild Rift Stats","url":"https://dragos-constantin.github.io/WR/","description":"Live Wild Rift tier list and champion stats from official ranked data. Win, pick and ban rates for all 138 champions by role and rank, updated every day.","inLanguage":"en"}</script>
 <!-- seo:end -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -50,9 +50,15 @@
           ><a href="#meta-map">Meta map</a><a href="#compare">Compare</a><a href="#scaling">Scaling</a>
         </nav>
         <span class="sp"></span>
-        <button id="pk" class="hb" aria-label="Quick search, shortcut Ctrl K">Quick search<kbd>Ctrl K</kbd></button>
+        <button id="pk" class="hb" aria-label="Quick search, shortcut Ctrl K">
+          <span class="wide">Quick search</span><span class="narrow">Search</span><kbd>Ctrl K</kbd>
+        </button>
         <button id="fxb" class="hb" aria-pressed="true" title="Turn the 3D effects on or off">3D</button>
-        <button id="th" aria-label="Switch light or dark theme">Theme</button>
+        <button id="th" aria-label="Switch light or dark theme"><span class="wide">Theme</span
+          ><svg class="narrow" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2" />
+            <path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" /></svg
+        ></button>
       </div>
     </header>
     <main class="view" id="v-home">
@@ -149,8 +155,13 @@
           <option value="2" selected>Pick rate 2%+</option>
           <option value="5">Pick rate 5%+</option>
         </select>
+        <span class="tsort"
+          ><label for="tsort">Sort by</label><select id="tsort"></select
+          ><button id="tdir" type="button"></button
+        ></span>
       </div>
       <div class="roles" id="roles" role="group" aria-label="Role"></div>
+      <details class="how" id="how"></details>
       <div class="grid">
         <div class="wrap">
           <table>
@@ -266,9 +277,9 @@
       </p>
     </footer>
     <nav class="tabbar" aria-label="Main">
-      <a class="on" href="#home"><span>⌂</span>Home</a><a href="#champions"><span>⬡</span>Champions</a
+      <a class="on" href="#home"><span>⌂</span>Home</a><a href="#champions"><span>⬡</span>Champs</a
       ><a href="#tier-list"><span>☰</span>Tiers</a><a href="#meta-map"><span>◉</span>Meta</a
-      ><a href="#scaling"><span>↗</span>Scaling</a>
+      ><a href="#compare"><span>⇄</span>Compare</a><a href="#scaling"><span>↗</span>Scaling</a>
     </nav>
     <div id="pal" hidden role="dialog" aria-modal="true" aria-label="Quick search">
       <div class="pbox">

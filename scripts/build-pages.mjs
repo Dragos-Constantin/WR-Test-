@@ -176,7 +176,7 @@ ${body}
 </div>
 <p class="legal">${esc(NAME)} isn’t endorsed by Riot Games and doesn’t reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, League of Legends and Wild Rift are trademarks or registered trademarks of Riot Games, Inc.</p>
 </footer>
-<nav class="tabbar" aria-label="Main">${link('', '<span>⌂</span>Home', 'home')}${link('champions/', '<span>⬡</span>Champions', 'champions')}${link('tier-list/', '<span>☰</span>Tiers', 'tier')}${link('#meta-map', '<span>◉</span>Meta')}${link('#scaling', '<span>↗</span>Scaling')}</nav>
+<nav class="tabbar" aria-label="Main">${link('', '<span>⌂</span>Home', 'home')}${link('champions/', '<span>⬡</span>Champs', 'champions')}${link('tier-list/', '<span>☰</span>Tiers', 'tier')}${link('#meta-map', '<span>◉</span>Meta')}${link('#compare', '<span>⇄</span>Compare')}${link('#scaling', '<span>↗</span>Scaling')}</nav>
 </body>
 </html>
 `;
