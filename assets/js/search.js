@@ -30,7 +30,8 @@ function searchItems(text) {
       const sb = query && nrm(b.name).startsWith(query) ? 0 : 1;
       return sa - sb || (b.pick || 0) - (a.pick || 0);
     });
-  for (const r of champions.slice(0, query ? 7 : 5)) items.push({ kind: 'champ', name: r.name, href: '#champ-' + slug(r.name), r });
+  for (const r of champions.slice(0, query ? 7 : 5))
+    items.push({ kind: 'champ', name: r.name, href: champHref(r.name), r });
   return items;
 }
 
@@ -80,7 +81,7 @@ function initSearch() {
     renderSearch();
   });
   $('pl').addEventListener('click', (e) => {
-    const li = e.target.closest && e.target.closest('li[data-i]');
+    const li = e.target.closest?.('li[data-i]');
     if (li) goToResult(+li.dataset.i);
   });
   $('pal').addEventListener('mousedown', (e) => {

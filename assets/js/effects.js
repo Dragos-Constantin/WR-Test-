@@ -18,11 +18,7 @@ const Fx = (() => {
   const ctx = canvas.getContext('2d');
 
   /* Quality levels: 2 full, 1 lite, 0 off. */
-  const LEVELS = [
-    null,
-    { points: 24, link: 0.64, fps: 20, dpr: 1 },
-    { points: 44, link: 0.58, fps: 30, dpr: 1.5 },
-  ];
+  const LEVELS = [null, { points: 24, link: 0.64, fps: 20, dpr: 1 }, { points: 44, link: 0.58, fps: 30, dpr: 1.5 }];
   const TWO_PI = Math.PI * 2;
   const DEPTH = 3; /* camera distance for the perspective divide */
 
@@ -246,7 +242,7 @@ const Fx = (() => {
 
   const WINDOW = 90; /* frames per measurement */
   const WARM_UP_MS = 2500; /* ignore the page's own start-up work */
-  let samples = [];
+  const samples = [];
   let previous = 0;
   const bornAt = performance.now();
 
@@ -273,7 +269,8 @@ const Fx = (() => {
     if (samples.length < WINDOW) return;
     samples.sort((a, b) => a - b);
     const usual = samples[Math.floor(WINDOW * 0.1)]; /* this screen's normal frame time */
-    const average = samples.slice(0, WINDOW - 5).reduce((sum, v) => sum + v, 0) / (WINDOW - 5); /* worst frames left out */
+    const average =
+      samples.slice(0, WINDOW - 5).reduce((sum, v) => sum + v, 0) / (WINDOW - 5); /* worst frames left out */
     samples.length = 0;
     if (average > Math.max(usual * 1.45, 22)) lowerQuality();
   }
@@ -365,23 +362,23 @@ function initTilt() {
     'pointermove',
     (e) => {
       if (!Fx.isActive() || e.pointerType !== 'mouse') return;
-      const card = e.target.closest && e.target.closest(TILT_TARGETS);
-      if (!card) return tiltOff();
-      if (tiltEl && tiltEl !== card) tiltOff();
-      tiltEl = card;
+      const hovered = e.target.closest?.(TILT_TARGETS);
+      if (!hovered) return tiltOff();
+      if (tiltEl && tiltEl !== hovered) tiltOff();
+      tiltEl = hovered;
       if (tiltFrame) return;
       tiltFrame = requestAnimationFrame(() => {
         tiltFrame = 0;
-        if (tiltEl !== card) return;
-        const box = card.getBoundingClientRect();
+        if (tiltEl !== hovered) return;
+        const box = hovered.getBoundingClientRect();
         const x = (e.clientX - box.left) / box.width;
         const y = (e.clientY - box.top) / box.height;
-        card.classList.add('tilt');
-        card.style.setProperty('--ry', ((x - 0.5) * 8).toFixed(2) + 'deg');
-        card.style.setProperty('--rx', ((0.5 - y) * 8).toFixed(2) + 'deg');
-        card.style.setProperty('--mx', (x * 100).toFixed(1) + '%');
-        card.style.setProperty('--my', (y * 100).toFixed(1) + '%');
-        card.style.setProperty('--gl', '1');
+        hovered.classList.add('tilt');
+        hovered.style.setProperty('--ry', ((x - 0.5) * 8).toFixed(2) + 'deg');
+        hovered.style.setProperty('--rx', ((0.5 - y) * 8).toFixed(2) + 'deg');
+        hovered.style.setProperty('--mx', (x * 100).toFixed(1) + '%');
+        hovered.style.setProperty('--my', (y * 100).toFixed(1) + '%');
+        hovered.style.setProperty('--gl', '1');
       });
     },
     { passive: true },

@@ -10,6 +10,7 @@ const $ = (id) => document.getElementById(id);
 
 const LANES = ['Baron', 'Jungle', 'Mid', 'Duo', 'Support'];
 const ROLES = ['All', ...LANES, 'Saved']; /* buttons above the tier list */
+const DIRECTORY_ROLES = ROLES.slice(0, -1); /* the champion directory has no "Saved" */
 const ROLE_ICON = { All: 'All', Baron: 'B', Jungle: 'J', Mid: 'M', Duo: 'D', Support: 'S', Saved: '★' };
 const ROLE_HUE = { Baron: 15, Jungle: 140, Mid: 265, Duo: 45, Support: 200 }; /* meta map bubbles */
 
@@ -19,6 +20,7 @@ const TIER_COLORS = ['#f0b429', '#ff7a45', '#4f8cff', '#35c2a1', '#8696b0', '#5b
 
 const BRACKET_NAMES = ['All ranks', 'Diamond+', 'Master+', 'Challenger', 'Legendary'];
 const LEGENDARY = 4; /* index of the top bracket, used for rank gain and peak win rate */
+const POPULAR_PICK = 3; /* pick rate (%) from which a champion counts as widely played */
 
 const TIER_COLUMNS = [
   ['n', 'Champion'],
@@ -63,6 +65,7 @@ const state = {
 
 const pct = (v) => (v == null ? '–' : v.toFixed(1) + '%');
 const signed = (v, digits) => (v == null ? '–' : (v > 0 ? '+' : '') + v.toFixed(digits));
+const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 const slug = (name) =>
   name
     .toLowerCase()
@@ -71,6 +74,49 @@ const slug = (name) =>
 /* Search key: ignores case, spaces, dots and apostrophes ("K’Sante" matches "ksante"). */
 const nrm = (s) => s.toLowerCase().replace(/[’'\s.]/g, '');
 const winClass = (w) => (w >= 51.5 ? 'up' : w <= 48.5 ? 'dn' : '');
+const champHref = (name) => '#champ-' + slug(name);
+
+/* Rows are keyed "Role|Name". */
+function splitKey(key) {
+  const i = key.indexOf('|');
+  return { name: key.slice(i + 1), role: key.slice(0, i) };
+}
+
+/* ---------- markup helpers ---------- */
+
+/* The card used by every panel: a title, a one-line note and the content. */
+const card = (title, note, content) => `<div class="card"><h2>${title}</h2><small>${note}</small>${content}</div>`;
+
+/* A row of role buttons. `label` can rename a role for display. */
+const roleButtons = (roles, active, label = (role) => role) =>
+  roles
+    .map((x) => `<button aria-pressed="${x === active}" data-r="${x}"><b>${ROLE_ICON[x]}</b>${label(x)}</button>`)
+    .join('');
+
+/* When a button inside the element `id` is clicked: run `apply(button)`, then redraw the page. */
+function onButtonClick(id, apply) {
+  $(id).addEventListener('click', (e) => {
+    const button = e.target.closest('button');
+    if (!button) return;
+    apply(button);
+    render();
+  });
+}
+
+/* An SVG text label; `anchor` is start, middle or end. */
+const svgText = (x, y, text, { anchor = 'start', size = 11, fill = 'var(--mute)' } = {}) =>
+  `<text x="${x}" y="${y}"${anchor === 'start' ? '' : ` text-anchor="${anchor}"`} font-size="${size}" fill="${fill}">${text}</text>`;
+
+/* Sort comparator: by `get(row)`, text A to Z or numbers biggest first (dir -1) or smallest first (dir 1).
+   Rows with no value always go last. */
+const compareBy =
+  (get, dir = -1) =>
+  (a, b) => {
+    const x = get(a);
+    const y = get(b);
+    if (x == null || y == null) return (x == null) - (y == null);
+    return (typeof x === 'string' ? x.localeCompare(y) : x - y) * dir;
+  };
 
 /* ---------- champion portraits ---------- */
 
@@ -98,7 +144,7 @@ function avatar(name, size = '') {
 document.addEventListener(
   'error',
   (e) => {
-    if (e.target && e.target.tagName === 'IMG') e.target.remove();
+    if (e.target?.tagName === 'IMG') e.target.remove();
   },
   true,
 );
@@ -108,22 +154,22 @@ document.addEventListener(
 const impact = (r) => (r.win == null || r.pick == null ? null : (r.win - 50) * r.pick);
 const tierScore = (r) => (r.win == null ? null : r.win + 0.35 * Math.min(r.pick || 0, 12));
 
-/* Win rate change from all ranks to the top bracket. */
-function rankGain(r) {
-  const a = state.scale.byKey.get(r.key);
-  return a && a[0] && a[LEGENDARY] ? a[LEGENDARY].win - a[0].win : null;
-}
-/* Highest bracket win rate. */
-function peakWin(r) {
-  const a = state.scale.byKey.get(r.key);
-  return a && a[LEGENDARY] ? a[LEGENDARY].win : null;
-}
+/* A champion's five bracket entries, and the win rate change from all ranks to the top bracket. */
+const bracketsOf = (r) => state.scale.byKey.get(r.key);
+const gainOf = (brackets) => (brackets?.[0] && brackets[LEGENDARY] ? brackets[LEGENDARY].win - brackets[0].win : null);
+const rankGain = (r) => gainOf(bracketsOf(r));
+const peakWin = (r) => bracketsOf(r)?.[LEGENDARY]?.win ?? null; /* highest bracket win rate */
 
+/* Tier index into TIER_NAMES, or -1 when the row is not ranked. */
+const tierIndex = (r) => state.tiers.get(r)?.tier ?? -1;
 const tierBadge = (r) => {
-  const t = state.tiers.get(r);
-  return t ? `<span class="tb t${t.tier}">${TIER_NAMES[t.tier]}</span>` : '';
+  const tier = tierIndex(r);
+  return tier < 0 ? '' : `<span class="tb t${tier}">${TIER_NAMES[tier]}</span>`;
 };
-const tierColor = (r) => (state.tiers.has(r) ? TIER_COLORS[state.tiers.get(r).tier] : 'var(--line)');
+const tierColor = (r) => {
+  const tier = tierIndex(r);
+  return tier < 0 ? 'var(--line)' : TIER_COLORS[tier];
+};
 
 /* One row per champion: the role in which it is picked most. */
 function mostPlayedRoles(rows) {
@@ -158,9 +204,7 @@ function applyBracket() {
   state.rows = [];
   for (const [key, brackets] of state.scale.byKey) {
     const x = brackets[state.bracket];
-    if (!x) continue;
-    const i = key.indexOf('|');
-    state.rows.push({ key, name: key.slice(i + 1), role: key.slice(0, i), win: x.win, pick: x.pick, ban: x.ban });
+    if (x) state.rows.push({ key, ...splitKey(key), win: x.win, pick: x.pick, ban: x.ban });
   }
   computeTiers();
 }

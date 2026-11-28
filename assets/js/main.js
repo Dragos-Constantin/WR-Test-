@@ -14,7 +14,6 @@ const ROUTES = {
   compare: { view: 'compare', nav: 'compare' },
   scaling: { view: 'scale', nav: 'scaling' },
 };
-const VIEWS = ['home', 'tier', 'champs', 'meta', 'compare', 'champ', 'scale'];
 const RENDERERS = {
   home: renderHome,
   tier: renderTier,
@@ -44,7 +43,7 @@ function render() {
 /* Show the page for the current address. */
 function route() {
   const { view, nav } = currentRoute();
-  for (const id of VIEWS) $('v-' + id).hidden = id !== view;
+  for (const id of Object.keys(RENDERERS)) $('v-' + id).hidden = id !== view;
   document.querySelectorAll('nav a').forEach((a) => a.classList.toggle('on', a.hash === '#' + nav));
   render();
 }
@@ -54,35 +53,41 @@ function route() {
 const PREFS_KEY = 'wrs-prefs';
 const SAVED_KEY = 'wrs';
 
-function savePrefs() {
+/* Browser storage can be blocked (private windows, strict settings): the page works without it. */
+function readStored(key, fallback) {
   try {
-    localStorage.setItem(
-      PREFS_KEY,
-      JSON.stringify({
-        role: state.tierList.role,
-        sort: state.tierList.sort,
-        dir: state.tierList.dir,
-        bi: state.bracket,
-        minp: $('minp').value,
-        fx: Fx.enabled,
-        tilt: state.tilt,
-        cr: state.directory.role,
-        cs: state.directory.sort,
-        fxl: Fx.level,
-      }),
-    );
-  } catch (e) {
-    /* storage unavailable: the page works without it */
+    return JSON.parse(localStorage.getItem(key)) ?? fallback;
+  } catch {
+    return fallback;
   }
 }
 
-function loadPrefs() {
-  let p = null;
+function writeStored(key, value) {
   try {
-    p = JSON.parse(localStorage.getItem(PREFS_KEY) || 'null');
-  } catch (e) {
-    /* ignore a damaged value */
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    /* storage unavailable */
   }
+}
+
+function savePrefs() {
+  writeStored(PREFS_KEY, {
+    role: state.tierList.role,
+    sort: state.tierList.sort,
+    dir: state.tierList.dir,
+    bi: state.bracket,
+    minp: $('minp').value,
+    fx: Fx.enabled,
+    tilt: state.tilt,
+    cr: state.directory.role,
+    cs: state.directory.sort,
+    fxl: Fx.level,
+  });
+}
+
+/* Apply what the visitor chose last time, ignoring any value that is no longer valid. */
+function loadPrefs() {
+  const p = readStored(PREFS_KEY, null);
   if (p && typeof p === 'object') {
     if (ROLES.includes(p.role)) state.tierList.role = p.role;
     if (TIER_COLUMNS.some(([key]) => key === p.sort)) {
@@ -91,16 +96,13 @@ function loadPrefs() {
     }
     if (Number.isInteger(p.bi) && p.bi >= 0 && p.bi < BRACKET_NAMES.length) state.bracket = p.bi;
     if (['0', '2', '5'].includes(p.minp)) $('minp').value = p.minp;
-    if (ROLES.slice(0, 6).includes(p.cr)) state.directory.role = p.cr;
-    if (Object.keys(DIRECTORY_SORTS).includes(p.cs)) state.directory.sort = p.cs;
+    if (DIRECTORY_ROLES.includes(p.cr)) state.directory.role = p.cr;
+    if (Object.hasOwn(DIRECTORY_SORTS, p.cs)) state.directory.sort = p.cs;
     if (typeof p.tilt === 'number') state.tilt = Math.max(0, Math.min(50, p.tilt));
     Fx.restore(p.fx, p.fxl);
   }
-  try {
-    state.saved = new Set(JSON.parse(localStorage.getItem(SAVED_KEY) || '[]'));
-  } catch (e) {
-    /* start with nothing saved */
-  }
+  const saved = readStored(SAVED_KEY, []);
+  state.saved = new Set(Array.isArray(saved) ? saved : []);
 }
 
 /* ---------- live data ---------- */
@@ -109,7 +111,7 @@ async function fetchJson(path) {
   try {
     const response = await fetch(path, { cache: 'no-store' });
     return response.ok ? await response.json() : null;
-  } catch (e) {
+  } catch {
     return null;
   }
 }
@@ -117,25 +119,29 @@ async function fetchJson(path) {
 /* data/brackets.json: statistics for the five rank brackets, and data/history.json: one snapshot per day. */
 async function loadBrackets() {
   const data = await fetchJson('data/brackets.json');
-  if (data && data.brackets) {
+  if (data?.brackets) {
     ingestBrackets(data);
     state.scale.source = 'live file';
     applyBracket();
     render();
   }
   const history = await fetchJson('data/history.json');
-  if (history && Array.isArray(history.days)) state.scale.history = history.days;
+  if (Array.isArray(history?.days)) state.scale.history = history.days;
   if (location.hash === '#scaling') renderScaling();
 }
 
 /* data/stats.json: only used to show when the data was last refreshed. */
 async function loadStamp() {
   const data = await fetchJson('data/stats.json');
-  if (!data || !Array.isArray(data.rows) || data.rows.length < 50 || data.updated === state.liveStamp) return;
+  if (!Array.isArray(data?.rows) || data.rows.length < 50 || data.updated === state.liveStamp) return;
   const first = !state.liveStamp;
   state.liveStamp = data.updated;
   if (!first) toast('New data loaded for ' + (data.statDate || 'today'));
-  $('chipPatch').textContent = data.patch ? 'Patch ' + data.patch : data.statDate ? 'Data for ' + data.statDate : 'Official data';
+  $('chipPatch').textContent = data.patch
+    ? 'Patch ' + data.patch
+    : data.statDate
+      ? 'Data for ' + data.statDate
+      : 'Official data';
   $('chipData').textContent = 'Live, updated ' + new Date(data.updated).toLocaleString();
   render();
 }
@@ -156,6 +162,13 @@ function toggleTheme() {
   Fx.recolor();
 }
 
+/* The star next to a champion saves or forgets it. */
+function toggleSaved(key) {
+  if (state.saved.has(key)) state.saved.delete(key);
+  else state.saved.add(key);
+  writeStored(SAVED_KEY, [...state.saved]);
+}
+
 function boot() {
   ingestBrackets(SNAPSHOT);
   loadPrefs();
@@ -169,29 +182,18 @@ function boot() {
   initTilt();
   Fx.init();
 
-  $('th').onclick = toggleTheme;
-  /* brackets on the tier list and in the directory */
-  ['brk', 'brk2'].forEach((id) => {
-    $(id).onclick = (e) => {
-      const button = e.target.closest('button');
-      if (!button) return;
+  $('th').addEventListener('click', toggleTheme);
+  /* rank brackets, on the tier list and in the directory */
+  for (const id of ['brk', 'brk2']) {
+    onButtonClick(id, (button) => {
       state.bracket = +button.dataset.b;
       applyBracket();
-      render();
-    };
-  });
-  /* the star next to a champion */
+    });
+  }
   document.addEventListener('click', (e) => {
-    const star = e.target.closest && e.target.closest('.sv');
+    const star = e.target.closest?.('.sv');
     if (!star) return;
-    const key = star.dataset.k;
-    if (state.saved.has(key)) state.saved.delete(key);
-    else state.saved.add(key);
-    try {
-      localStorage.setItem(SAVED_KEY, JSON.stringify([...state.saved]));
-    } catch (err) {
-      /* storage unavailable */
-    }
+    toggleSaved(star.dataset.k);
     render();
   });
   addEventListener('hashchange', () => {

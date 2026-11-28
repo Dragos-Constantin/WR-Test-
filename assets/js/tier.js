@@ -22,32 +22,24 @@ function filteredRows() {
   );
 }
 
-/* The value a column sorts by. */
-function sortValue(r, column) {
-  switch (column) {
-    case 'n':
-      return r.name;
-    case 't': {
-      const t = state.tiers.get(r);
-      return t ? (TIER_NAMES.length - 1 - t.tier) * 1000 + t.score : null;
-    }
-    case 'w':
-      return r.win;
-    case 'p':
-      return r.pick;
-    case 'b':
-      return r.ban;
-    case 'i':
-      return impact(r);
-    case 'c':
-      return rankGain(r);
-  }
-}
+/* The value each column sorts by, keyed like TIER_COLUMNS. A tier sorts by its rank, then by score. */
+const TIER_SORTS = {
+  n: (r) => r.name,
+  t: (r) => {
+    const t = state.tiers.get(r);
+    return t ? (TIER_NAMES.length - 1 - t.tier) * 1000 + t.score : null;
+  },
+  w: (r) => r.win,
+  p: (r) => r.pick,
+  b: (r) => r.ban,
+  i: impact,
+  c: rankGain,
+};
 
 /* On phones each row becomes a card; data-l is the small label shown above a number there. */
 function tierRow(r, i) {
   const gain = rankGain(r);
-  return `<tr style="--tc:${tierColor(r)}"><td class="rk">${i + 1}</td><td><div class="ch">${avatar(r.name)}<div><a class="cn" href="#champ-${slug(r.name)}">${r.name}</a> <button class="sv" data-k="${r.key}" aria-pressed="${state.saved.has(r.key)}" aria-label="Save ${r.name}">★</button><div class="cr">${r.role}</div></div></div></td><td>${tierBadge(r) || '–'}</td><td class="w ${winClass(r.win)}" data-l="Win rate">${pct(r.win)}</td><td data-l="Pick">${progressBar(r.pick, 20)}</td><td data-l="Ban">${progressBar(r.ban, 60)}</td><td class="imp" data-l="Impact">${signed(impact(r), 0)}</td><td class="imp ${gain > 0 ? 'up' : gain < 0 ? 'dn' : ''}" data-l="Rank gain">${signed(gain, 1)}</td></tr>`;
+  return `<tr style="--tc:${tierColor(r)}"><td class="rk">${i + 1}</td><td><div class="ch">${avatar(r.name)}<div><a class="cn" href="${champHref(r.name)}">${r.name}</a> <button class="sv" data-k="${r.key}" aria-pressed="${state.saved.has(r.key)}" aria-label="Save ${r.name}">★</button><div class="cr">${r.role}</div></div></div></td><td>${tierBadge(r) || '–'}</td><td class="w ${winClass(r.win)}" data-l="Win rate">${pct(r.win)}</td><td data-l="Pick">${progressBar(r.pick, 20)}</td><td data-l="Ban">${progressBar(r.ban, 60)}</td><td class="imp" data-l="Impact">${signed(impact(r), 0)}</td><td class="imp ${gain > 0 ? 'up' : gain < 0 ? 'dn' : ''}" data-l="Rank gain">${signed(gain, 1)}</td></tr>`;
 }
 
 /* Share of each role's champions in S+, S, A, B, C, D (5, 10, 20, 30, 25, 10). */
@@ -61,19 +53,19 @@ function tierHeading(tier, count) {
       ? 'Not enough data'
       : `${tier === 0 ? 'Top' : tier === last ? 'Last' : 'Next'} ${TIER_SHARE[tier]}% in its role`;
   const badge = tier < 0 ? '' : `<span class="tb t${tier}">${TIER_NAMES[tier]}</span>`;
-  return `<tr class="tg"><td colspan="8">${badge}<span>${text}</span><em>${count} ${count === 1 ? 'champion' : 'champions'}</em></td></tr>`;
+  return `<tr class="tg"><td colspan="8">${badge}<span>${text}</span><em>${plural(count, 'champion')}</em></td></tr>`;
 }
 
 function tierRows(rows, grouped) {
-  const tierOf = (r) => (state.tiers.has(r) ? state.tiers.get(r).tier : -1);
   const counts = new Map();
-  if (grouped) for (const r of rows) counts.set(tierOf(r), (counts.get(tierOf(r)) || 0) + 1);
+  for (const r of rows) counts.set(tierIndex(r), (counts.get(tierIndex(r)) || 0) + 1);
   let html = '';
-  let current = null;
+  let heading = null;
   rows.forEach((r, i) => {
-    if (grouped && tierOf(r) !== current) {
-      current = tierOf(r);
-      html += tierHeading(current, counts.get(current));
+    const tier = tierIndex(r);
+    if (grouped && tier !== heading) {
+      heading = tier;
+      html += tierHeading(tier, counts.get(tier));
     }
     html += tierRow(r, i);
   });
@@ -91,19 +83,17 @@ function sortBy(key) {
 /* The phone sort control: which column, and which way. */
 function renderSortControl() {
   const { sort, dir } = state.tierList;
+  const way = sort === 'n' ? (dir > 0 ? 'A to Z' : 'Z to A') : dir < 0 ? 'High first' : 'Low first';
   $('tsort').value = sort;
-  $('tdir').textContent = sort === 'n' ? (dir > 0 ? 'A to Z' : 'Z to A') : dir < 0 ? 'High first' : 'Low first';
-  $('tdir').setAttribute('aria-label', 'Reverse the order, now ' + $('tdir').textContent);
+  $('tdir').textContent = way;
+  $('tdir').setAttribute('aria-label', 'Reverse the order, now ' + way);
 }
 
 function renderTier() {
   const { role, sort, dir } = state.tierList;
-  const rows = filteredRows();
+  const rows = filteredRows().sort(compareBy(TIER_SORTS[sort], dir));
 
-  $('roles').innerHTML = ROLES.map(
-    (x) => `<button aria-pressed="${x === role}" data-r="${x}"><b>${ROLE_ICON[x]}</b>${x}</button>`,
-  ).join('');
-
+  $('roles').innerHTML = roleButtons(ROLES, role);
   $('head').innerHTML =
     '<th>#</th>' +
     TIER_COLUMNS.map(([key, label]) => {
@@ -111,15 +101,6 @@ function renderTier() {
       const aria = active ? `aria-sort="${dir < 0 ? 'descending' : 'ascending'}"` : '';
       return `<th ${aria}><button data-s="${key}" title="${COLUMN_TIPS[key] || ''}">${label}${active ? (dir < 0 ? ' ▾' : ' ▴') : ''}</button></th>`;
     }).join('');
-
-  rows.sort((a, b) => {
-    const x = sortValue(a, sort);
-    const y = sortValue(b, sort);
-    if (x == null) return 1;
-    if (y == null) return -1;
-    return (typeof x === 'string' ? x.localeCompare(y) : x - y) * dir;
-  });
-
   $('body').innerHTML = tierRows(rows, sort === 't');
   $('empty').hidden = rows.length > 0;
   $('side').innerHTML = sidePanels(rows);
@@ -127,29 +108,31 @@ function renderTier() {
 }
 
 function initTier() {
-  $('roles').onclick = (e) => {
-    const button = e.target.closest('button');
-    if (!button) return;
-    state.tierList.role = button.dataset.r;
-    render();
-  };
-  $('head').onclick = (e) => {
+  onButtonClick('roles', (button) => (state.tierList.role = button.dataset.r));
+  $('head').addEventListener('click', (e) => {
     if (e.target.dataset.s) sortBy(e.target.dataset.s);
-  };
-  $('tsort').innerHTML = TIER_COLUMNS.map(([key, label]) => `<option value="${key}">${key === 'n' ? 'Name' : label}</option>`).join('');
-  $('tsort').onchange = () => sortBy($('tsort').value);
-  $('tdir').onclick = () => {
+  });
+  $('tsort').innerHTML = TIER_COLUMNS.map(
+    ([key, label]) => `<option value="${key}">${key === 'n' ? 'Name' : label}</option>`,
+  ).join('');
+  $('tsort').addEventListener('change', () => sortBy($('tsort').value));
+  $('tdir').addEventListener('click', () => {
     state.tierList.dir *= -1;
     render();
-  };
+  });
   $('how').innerHTML =
-    '<summary>How tiers and numbers are worked out</summary>' + ['t', 'i', 'c'].map((key) => `<p>${COLUMN_TIPS[key]}</p>`).join('');
-  ['q', 'minp'].forEach((id) => $(id).addEventListener('input', render));
+    '<summary>How tiers and numbers are worked out</summary>' +
+    ['t', 'i', 'c'].map((key) => `<p>${COLUMN_TIPS[key]}</p>`).join('');
+  for (const id of ['q', 'minp']) $(id).addEventListener('input', render);
 }
 
 /* ---------- side panels ---------- */
 
 const hasStats = (r) => r.win != null && r.pick != null;
+
+/* One champion in a panel: portrait, name and role, a gauge and a figure on the right. */
+const gaugeRow = (r, title, gauge, figure) =>
+  `<a class="gb" href="${champHref(r.name)}" title="${title}">${avatar(r.name)}<span class="gn">${r.name}<small>${r.role}</small></span>${gauge}<b>${figure}</b></a>`;
 
 /* Average win rate of each role's five most-picked champions. */
 function panelRoleWinRate() {
@@ -170,27 +153,35 @@ function panelRoleWinRate() {
       return `<div class="rb"><span>${x.role}</span><span class="gt dv"><i class="${x.win >= 50 ? '' : 'neg'}" style="${side}:50%;width:${width}%"></i></span><b>${pct(x.win)}</b></div>`;
     })
     .join('');
-  return `<div class="card"><h2>Win rate by role</h2><small>Average of each role’s five most-picked champions. Bars start at 50%.</small>${bars}</div>`;
+  return card('Win rate by role', 'Average of each role’s five most-picked champions. Bars start at 50%.', bars);
 }
 
-/* Highest win rates among champions picked in at least 3% of games. */
+/* Highest win rates among champions that are widely played. */
 function panelStrongest(rows) {
   const top = rows
-    .filter((r) => r.pick >= 3)
+    .filter((r) => r.pick >= POPULAR_PICK)
     .sort((a, b) => b.win - a.win)
     .slice(0, 6);
   const span = Math.max(1, ...top.map((r) => r.win - 50));
   const list =
     top
-      .map(
-        (r) =>
-          `<a class="gb" href="#champ-${slug(r.name)}" title="${r.name}: win ${pct(r.win)}">${avatar(r.name)}<span class="gn">${r.name}<small>${r.role}</small></span><span class="gt"><i style="width:${(Math.max(0, r.win - 50) / span) * 100}%"></i></span><b>${pct(r.win)}</b></a>`,
+      .map((r) =>
+        gaugeRow(
+          r,
+          `${r.name}: win ${pct(r.win)}`,
+          `<span class="gt"><i style="width:${(Math.max(0, r.win - 50) / span) * 100}%"></i></span>`,
+          pct(r.win),
+        ),
       )
       .join('') || '<p>No data</p>';
-  return `<div class="card"><h2>Strongest right now</h2><small>Highest win rate with a 3% pick rate or more. Bars start at 50%.</small>${list}</div>`;
+  return card(
+    'Strongest right now',
+    `Highest win rate with a ${POPULAR_PICK}% pick rate or more. Bars start at 50%.`,
+    list,
+  );
 }
 
-/* Pick rate plus ban rate: how often a champion is taken or denied. */
+/* Pick rate plus ban rate: how often a champion is taken or denied. One row per champion. */
 function panelContested(rows) {
   const seen = new Set();
   const top = rows
@@ -201,12 +192,22 @@ function panelContested(rows) {
   const span = Math.max(1, ...top.map((x) => x.pick + x.ban));
   const list =
     top
-      .map(
-        (x) =>
-          `<a class="gb" href="#champ-${slug(x.r.name)}" title="${x.r.name}: pick ${pct(x.pick)}, ban ${pct(x.ban)}">${avatar(x.r.name)}<span class="gn">${x.r.name}<small>${x.r.role}</small></span><span class="gt st"><i class="pk1" style="width:${(x.pick / span) * 100}%"></i><i class="bn1" style="width:${(x.ban / span) * 100}%"></i></span><b>${(x.pick + x.ban).toFixed(0)}%</b></a>`,
+      .map((x) =>
+        gaugeRow(
+          x.r,
+          `${x.r.name}: pick ${pct(x.pick)}, ban ${pct(x.ban)}`,
+          `<span class="gt st"><i class="pk1" style="width:${(x.pick / span) * 100}%"></i><i class="bn1" style="width:${(x.ban / span) * 100}%"></i></span>`,
+          `${(x.pick + x.ban).toFixed(0)}%`,
+        ),
       )
       .join('') || '<p>No data</p>';
-  return `<div class="card"><h2>Most contested</h2><small>Pick rate plus ban rate: how often a champion is taken or denied. One row per champion, main role shown.</small><div class="lg2"><span><i class="dot pk1"></i>Pick</span><span><i class="dot bn1"></i>Ban</span></div>${list}</div>`;
+  const legend =
+    '<div class="lg2"><span><i class="dot pk1"></i>Pick</span><span><i class="dot bn1"></i>Ban</span></div>';
+  return card(
+    'Most contested',
+    'Pick rate plus ban rate: how often a champion is taken or denied. One row per champion, main role shown.',
+    legend + list,
+  );
 }
 
 /* Histogram of how many champions sit in each win rate range. */
@@ -227,10 +228,12 @@ function panelSpread(rows) {
     const x = 8 + i * 45;
     const h = (count / most) * 80;
     const y = 100 - h;
-    svg += `<rect x="${x}" y="${y}" width="37" height="${h}" rx="3" fill="${i < 3 ? 'var(--dn)' : 'var(--up)'}" fill-opacity=".75"/><text x="${x + 18.5}" y="${y - 4}" text-anchor="middle" font-size="11" fill="var(--ink)">${count}</text><text x="${x + 18.5}" y="117" text-anchor="middle" font-size="10" fill="var(--mute)">${labels[i]}</text>`;
+    svg += `<rect x="${x}" y="${y}" width="37" height="${h}" rx="3" fill="${i < 3 ? 'var(--dn)' : 'var(--up)'}" fill-opacity=".75"/>`;
+    svg += svgText(x + 18.5, y - 4, count, { anchor: 'middle', fill: 'var(--ink)' });
+    svg += svgText(x + 18.5, 117, labels[i], { anchor: 'middle', size: 10 });
   });
   const summary = `${rows.length} champions${median != null ? `, median win rate ${pct(median)}` : ''}. Red is below 50%, green is above.`;
-  return `<div class="card"><h2>Win rate spread</h2><small>${summary}</small>${svg}</svg></div>`;
+  return card('Win rate spread', summary, svg + '</svg>');
 }
 
 /* The four panels, for whichever rows the page is currently showing. */

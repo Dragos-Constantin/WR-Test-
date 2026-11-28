@@ -443,13 +443,6 @@ aside {
 main[hidden] {
   display: none;
 }
-header select {
-  background: var(--panel2);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 6px 8px;
-  font-size: 13px;
-}
 a.cn {
   color: var(--ink);
   text-decoration: none;
@@ -761,12 +754,7 @@ button.pk.lk {
   }
 }
 .tb {
-  background-image: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.38),
-    rgba(255, 255, 255, 0) 55%,
-    rgba(0, 0, 0, 0.14)
-  );
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.38), rgba(255, 255, 255, 0) 55%, rgba(0, 0, 0, 0.14));
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.5),
     inset 0 -2px 0 rgba(0, 0, 0, 0.2),
@@ -787,8 +775,7 @@ tbody tr:hover .av,
 }
 .card.tilt {
   position: relative;
-  transform: perspective(900px) rotateX(var(--rx, 0deg))
-    rotateY(var(--ry, 0deg));
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
   transition:
     transform 0.18s ease-out,
     box-shadow 0.2s;
@@ -969,20 +956,6 @@ kbd {
   opacity: 1;
   transform: translate(-50%, 0);
 }
-@media (max-width: 700px) {
-  .hb kbd {
-    display: none;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .view:not([hidden]) {
-    animation: none;
-  }
-  .card.tilt,
-  #scat svg {
-    transition: none;
-  }
-}
 /* ==========================================================================
    Rift HUD layer: hexagon portraits, bracket panels, Home and Champions.
    Sits on top of the sections above and overrides them where it needs to.
@@ -1001,16 +974,8 @@ html::before {
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(
-      1100px 560px at 88% -8%,
-      color-mix(in srgb, var(--ac2) 15%, transparent),
-      transparent 62%
-    ),
-    radial-gradient(
-      900px 520px at -4% 0%,
-      color-mix(in srgb, var(--accent) 11%, transparent),
-      transparent 58%
-    ),
+    radial-gradient(1100px 560px at 88% -8%, color-mix(in srgb, var(--ac2) 15%, transparent), transparent 62%),
+    radial-gradient(900px 520px at -4% 0%, color-mix(in srgb, var(--accent) 11%, transparent), transparent 58%),
     var(--bg);
 }
 h1,
@@ -1190,21 +1155,10 @@ nav a:hover {
   font-weight: 600;
   text-decoration: none;
   cursor: pointer;
-  clip-path: polygon(
-    10px 0,
-    100% 0,
-    100% calc(100% - 10px),
-    calc(100% - 10px) 100%,
-    0 100%,
-    0 10px
-  );
+  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
 }
 .btn.p {
-  background: linear-gradient(
-    135deg,
-    var(--accent),
-    color-mix(in srgb, var(--accent) 50%, var(--ac2))
-  );
+  background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 50%, var(--ac2)));
   color: var(--on);
 }
 .btn:hover {
@@ -1600,6 +1554,9 @@ a.who:hover {
   }
 }
 @media (max-width: 700px) {
+  .hb kbd {
+    display: none;
+  }
   header nav {
     display: none;
   }
@@ -1693,8 +1650,13 @@ body.nofx .hx {
   animation: none;
 }
 @media (prefers-reduced-motion: reduce) {
+  .view:not([hidden]),
   .hx {
     animation: none;
+  }
+  .card.tilt,
+  #scat svg {
+    transition: none;
   }
 }
 

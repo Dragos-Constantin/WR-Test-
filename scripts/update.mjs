@@ -14,40 +14,60 @@ const ROLE = { 1: 'Mid', 2: 'Baron', 3: 'Duo', 4: 'Support', 5: 'Jungle' };
 // official page's rank filter and have NOT been verified.
 const BRACKET_NAMES = ['All ranks', 'Diamond+', 'Master+', 'Challenger', 'Legendary'];
 const MAIN = '1';
+const HISTORY_DAYS = 180;
 
 async function readJson(name, fallback) {
-  try { return JSON.parse(await readFile(new URL(name, DATA), 'utf8')); } catch { return fallback; }
+  try {
+    return JSON.parse(await readFile(new URL(name, DATA), 'utf8'));
+  } catch {
+    return fallback;
+  }
 }
+
+/* Fetch JSON, trying a few times. A file: address reads a local file, for offline tests. */
 async function getJson(url, tries = 3) {
-  if (url.startsWith('file:')) return JSON.parse(await readFile(new URL(url), 'utf8')); // for offline tests
-  for (let i = 1; i <= tries; i++) {
+  if (url.startsWith('file:')) return JSON.parse(await readFile(new URL(url), 'utf8'));
+  for (let attempt = 1; ; attempt++) {
     try {
       // The Referer header is a guess that the endpoint may want; if you get HTTP 403, check the Headers tab in DevTools.
-      const res = await fetch(url, { headers: { 'user-agent': 'wild-rift-stats-hub (personal project)', referer: 'https://lolm.qq.com/' } });
+      const res = await fetch(url, {
+        headers: { 'user-agent': 'wild-rift-stats-hub (personal project)', referer: 'https://lolm.qq.com/' },
+      });
       if (!res.ok) throw new Error('HTTP ' + res.status);
       return await res.json();
-    } catch (e) {
-      if (i === tries) throw e;
-      await new Promise(r => setTimeout(r, 2000 * i));
+    } catch (error) {
+      if (attempt >= tries) throw error;
+      await new Promise((resolve) => setTimeout(resolve, 2000 * attempt));
     }
   }
 }
 
+/* The official response -> { statDate, brackets: { "0": [{ n, r, w, p, b }] }, missing: [hero ids with no name] } */
 function normalize(raw, heroes) {
   if (!raw || raw.result !== 0 || typeof raw.data !== 'object') {
     throw new Error('Unexpected response: ' + JSON.stringify(raw).slice(0, 200));
   }
-  const unknown = new Set(), brackets = {};
+  const unknown = new Set();
+  const brackets = {};
   let statDate = '';
-  for (const [b, byPos] of Object.entries(raw.data)) {
-    brackets[b] = [];
-    for (const [pos, list] of Object.entries(byPos)) {
-      if (!ROLE[pos]) throw new Error('Unknown position code ' + pos);
+  for (const [bracket, byPosition] of Object.entries(raw.data)) {
+    brackets[bracket] = [];
+    for (const [position, list] of Object.entries(byPosition)) {
+      if (!ROLE[position]) throw new Error('Unknown position code ' + position);
       for (const x of list) {
-        const n = heroes[x.hero_id];
-        if (!n) { unknown.add(x.hero_id); continue; }
-        statDate = statDate || x.dtstatdate;
-        brackets[b].push({ n, r: ROLE[pos], w: +x.win_rate_percent, p: +x.appear_rate_percent, b: +x.forbid_rate_percent });
+        const name = heroes[x.hero_id];
+        if (!name) {
+          unknown.add(x.hero_id);
+          continue;
+        }
+        statDate ||= x.dtstatdate;
+        brackets[bracket].push({
+          n: name,
+          r: ROLE[position],
+          w: +x.win_rate_percent,
+          p: +x.appear_rate_percent,
+          b: +x.forbid_rate_percent,
+        });
       }
     }
   }
@@ -56,33 +76,45 @@ function normalize(raw, heroes) {
   return { statDate, brackets, missing };
 }
 
+const isValid = (r) =>
+  r &&
+  r.n &&
+  Object.values(ROLE).includes(r.r) &&
+  [r.w, r.p, r.b].every((v) => Number.isFinite(v) && v >= 0 && v <= 100);
+
 const heroes = await readJson('heroes.json', null);
 if (!heroes) throw new Error('data/heroes.json is missing. It maps hero ids to English names.');
 const { statDate, brackets, missing } = normalize(await getJson(API), heroes);
 
-const ok = r => r && r.n && Object.values(ROLE).includes(r.r) && [r.w, r.p, r.b].every(v => Number.isFinite(v) && v >= 0 && v <= 100);
 const main = brackets[MAIN] || [];
-const good = main.filter(ok);
+const good = main.filter(isValid);
 // Refuse to publish a broken response: the previous good files stay in place.
 if (good.length < 100 || good.length < main.length * 0.9) {
   throw new Error(`Only ${good.length} of ${main.length} Diamond+ rows look valid; keeping the old data.`);
 }
-for (const b of Object.keys(brackets)) brackets[b] = brackets[b].filter(ok);
+for (const bracket of Object.keys(brackets)) brackets[bracket] = brackets[bracket].filter(isValid);
 
 const date = statDate.replace(/^(\d{4})(\d{2})(\d{2})$/, '$1-$2-$3');
-const prev = await readJson('stats.json', null);
-if (prev && prev.statDate === date && JSON.stringify(prev.rows) === JSON.stringify(good)) {
+const previous = await readJson('stats.json', null);
+if (previous && previous.statDate === date && JSON.stringify(previous.rows) === JSON.stringify(good)) {
   console.log('No change in the data; files left as they are.');
 } else {
-  const hist = await readJson('history.json', { days: [] });
-  hist.days = hist.days.filter(d => d.d !== statDate);
-  hist.days.push({ d: statDate, r: Object.fromEntries(good.map(x => [x.r + '|' + x.n, [x.w, x.p, x.b]])) });
-  hist.days.sort((a, b) => a.d.localeCompare(b.d));
-  hist.days = hist.days.slice(-180);
+  const history = await readJson('history.json', { days: [] });
+  history.days = history.days.filter((day) => day.d !== statDate);
+  history.days.push({ d: statDate, r: Object.fromEntries(good.map((x) => [x.r + '|' + x.n, [x.w, x.p, x.b]])) });
+  history.days.sort((a, b) => a.d.localeCompare(b.d));
+  history.days = history.days.slice(-HISTORY_DAYS);
+
   await mkdir(DATA, { recursive: true });
-  const out = (name, o) => writeFile(new URL(name, DATA), JSON.stringify(o));
-  await out('stats.json', { updated: new Date().toISOString(), statDate: date, patch: '', unnamedIds: missing, rows: good });
-  await out('brackets.json', { statDate: date, names: BRACKET_NAMES, brackets });
-  await out('history.json', hist);
+  const save = (name, value) => writeFile(new URL(name, DATA), JSON.stringify(value));
+  await save('stats.json', {
+    updated: new Date().toISOString(),
+    statDate: date,
+    patch: '',
+    unnamedIds: missing,
+    rows: good,
+  });
+  await save('brackets.json', { statDate: date, names: BRACKET_NAMES, brackets });
+  await save('history.json', history);
   console.log(`Wrote ${good.length} Diamond+ rows for ${date}.`);
 }
